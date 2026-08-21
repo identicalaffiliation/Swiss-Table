@@ -6,6 +6,19 @@
 #define EMPTY 0xFF
 
 #include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+
+typedef struct slot {
+  int key;
+  int value;
+} Slot;
+
+typedef struct group
+{
+  uint8_t controlBytes[GROUP_SIZE];
+  Slot slots[GROUP_SIZE];
+} Group;
 
 typedef struct table {
   Group groups[TABLE_SIZE];
@@ -14,16 +27,5 @@ typedef struct table {
 void createTable(SwissTable* table);
 void insert(SwissTable* table, int key, int value);
 int find(SwissTable* table, int key);
-
-typedef struct group
-{
-  uint8_t controlBytes[GROUP_SIZE];
-  Slot slots[GROUP_SIZE];
-} Group;
-
-typedef struct slot {
-  int key;
-  int value;
-} Slot;
 
 #endif

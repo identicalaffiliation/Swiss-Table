@@ -1,5 +1,15 @@
-#include <stdint.h>
-#include <arm_neon.h>
+#include "fingerprint.h"
+
+uint8_t getMask(uint8x8_t result) {
+  // get mask with 0 and 1 where 1 flag that slog is there and his position by right side.
+  uint8_t mask = 0;
+  for (unsigned short i = 0; i < 8; ++i) {
+    if (result[i]) {
+      mask |= (1 << i);
+    }
+  }
+  return mask;
+}
 
 uint8_t validateSlotsWithMask(const uint8_t controlBytes[8], uint8_t secondPartOfHash) {
   // load all bytes from control to arm neon (simd type) register for vector operations.
@@ -16,13 +26,9 @@ uint8_t validateSlotsWithMask(const uint8_t controlBytes[8], uint8_t secondPartO
   return getMask(result);
 }
 
-uint8_t getMask(uint8x8_t result) {
-  // get mask with 0 and 1 where 1 flag that slog is there and his position by right side.
-  uint8_t mask = 0;
-  for (unsigned short i = 0; i < 8; ++i) {
-    if (result[i]) {
-      mask |= (1 << i);
-    }
-  }
-  return mask;
+uint8_t getEmptySlots(const uint8_t controlBytes[8]) {
+  uint8x8_t values = vld1_u8(controlBytes);
+  uint8x8_t emptyVector = vdup_n_u8(EMPTY);
+  uint8x8_t result = vceq_u8(values, emptyVector);
+  return getMask(result);
 }

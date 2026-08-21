@@ -1,5 +1,6 @@
 #include "hash.h"
 
+// 32-bit bit-mixing hash function
 uint32_t hashInt(int key) {
   uint32_t x = (uint32_t)key;
   x ^= x >> 16;
